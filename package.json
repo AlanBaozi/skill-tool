@@ -1,0 +1,16 @@
+{
+  "name": "claude-code-skill-tool",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Visual management tool for Claude Code installed skills",
+  "scripts": {
+    "dev": "concurrently \"npm run dev:server\" \"npm run dev:frontend\"",
+    "dev:server": "cd server && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "build": "cd frontend && npm run build",
+    "install:all": "cd server && npm install && cd ../frontend && npm install"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.0"
+  }
+}

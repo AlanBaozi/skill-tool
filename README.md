@@ -1,54 +1,115 @@
 # Claude Code Skill 可视化管理工具
 
-一个面向 macOS 的本地工具项目，用于后续可视化查看和管理 Claude Code 已安装的 skills。
+一个面向 macOS 的本地可视化工具，用于查看和管理 Claude Code 已安装的 skills/plugins。
 
-> 当前仓库只完成初始化，不包含功能实现。
+## 功能
 
-## 目标功能
+- **可视化 Skill 列表** — 以卡片或表格形式展示所有已安装 skill，显示名称、描述、类型标签
+- **Plugin Market 来源标识** — 区分显示 marketplace 来源、安装范围（user/project）
+- **Skill 详情渲染** — 点击 skill 查看完整 Markdown 渲染的详情页，包括具体流程和使用方式
+- **编辑与优化** — 在线编辑 skill 内容，修改后自动备份原文件
+- **删除管理** — 删除不需要的 skill，删除前自动创建备份
+- **搜索过滤** — 按名称或描述快速搜索定位 skill
 
-- 可视化查看当前本机已安装的 Claude Code skills。
-- 区分并展示通过 plugin market 安装的 skills。
-- 在前端页面中对 skill 进行查看、编辑、优化和删除等操作。
-- 使用 Markdown 渲染 skill 内容。
-- 通过列表或表格清晰展示 skill 名称和使用描述。
-- 点击 skill 后查看具体流程、使用方式和配置细节。
+## 技术栈
 
-## 初始目录
+| 层       | 技术                              |
+|---------|----------------------------------|
+| 前端     | React + TypeScript + Vite         |
+| API 服务 | Node.js + Express + TypeScript    |
+| Markdown | react-markdown + remark-gfm     |
 
-```text
+## 项目结构
+
+```
 .
-├── README.md
-├── docs/
-│   └── PROJECT_PLAN.md
-├── frontend/
-│   └── .gitkeep
-└── scripts/
-    └── .gitkeep
+├── package.json          # 根目录脚本（dev/build）
+├── server/               # 后端 API
+│   ├── src/
+│   │   ├── index.ts      # Express 服务入口
+│   │   ├── routes.ts     # API 路由（CRUD）
+│   │   ├── scanner.ts    # 扫描 ~/.claude/plugins 逻辑
+│   │   ├── config.ts     # 路径与端口配置
+│   │   └── types.ts      # TypeScript 类型定义
+│   ├── package.json
+│   └── tsconfig.json
+├── frontend/             # 前端页面
+│   ├── src/
+│   │   ├── main.tsx
+│   │   ├── App.tsx
+│   │   ├── api/client.ts
+│   │   ├── components/Layout.tsx
+│   │   ├── pages/PluginList.tsx
+│   │   ├── pages/SkillDetail.tsx
+│   │   └── styles/
+│   ├── index.html
+│   ├── vite.config.ts
+│   └── package.json
+└── docs/
+    └── PROJECT_PLAN.md
 ```
 
-## 建议技术方向
+## 快速开始
 
-后续可以按实际需求选择实现方式：
+### 前置条件
 
-- 前端：React、Vue、Svelte 或静态 HTML。
-- 本地脚本：Node.js、Python 或 shell。
-- Markdown 渲染：使用成熟 Markdown parser。
-- macOS 本地访问：通过后端脚本读取 Claude Code skill 目录。
+- Node.js >= 18
+- 已安装 Claude Code 且有 plugin 安装记录（`~/.claude/plugins/installed_plugins.json` 存在）
 
-## 后续开发计划
-
-1. 确认 Claude Code skills 和 plugin market skills 的本机安装路径。
-2. 设计 skill 元数据解析规则。
-3. 搭建前端页面和本地 API。
-4. 实现 Markdown 渲染详情页。
-5. 增加编辑、优化、删除等操作，并加入备份机制。
-
-## 推送到 GitHub
-
-创建远程仓库后，可执行：
+### 安装依赖
 
 ```bash
-git remote add origin git@github.com:<your-name>/<repo-name>.git
-git push -u origin main
+npm run install:all
 ```
 
+### 启动开发模式
+
+```bash
+npm run dev
+```
+
+这会同时启动：
+- 后端 API：http://localhost:3456
+- 前端页面：http://localhost:5173
+
+打开 http://localhost:5173 即可使用。
+
+### 单独启动
+
+```bash
+# 仅启动后端
+npm run dev:server
+
+# 仅启动前端
+npm run dev:frontend
+```
+
+### 构建生产版本
+
+```bash
+npm run build
+```
+
+## API 接口
+
+| 方法   | 路径               | 说明                     |
+|--------|-------------------|--------------------------|
+| GET    | /api/plugins      | 获取所有已安装 plugin 及其 skill 列表 |
+| GET    | /api/skill/content?path=... | 读取指定 skill 文件内容 |
+| PUT    | /api/skill/content | 更新 skill 内容（自动备份） |
+| DELETE | /api/skill?path=... | 删除 skill 文件（自动备份） |
+
+## 数据来源
+
+工具读取以下路径获取 skill 信息：
+
+- `~/.claude/plugins/installed_plugins.json` — 已安装 plugin 注册表
+- `~/.claude/plugins/cache/<marketplace>/<plugin>/<version>/` — plugin 缓存目录
+  - `.claude-plugin/plugin.json` — plugin 元信息
+  - `skills/` — skill markdown 文件
+  - `commands/` — command markdown 文件
+  - `agents/` — agent markdown 文件
+
+## 备份机制
+
+所有编辑和删除操作执行前，原文件会自动备份到 `~/.claude/backups/` 目录，文件名包含时间戳便于恢复。
