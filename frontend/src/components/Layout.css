@@ -8,36 +8,68 @@
   display: flex;
   align-items: center;
   gap: 1.5rem;
-  padding: 1rem 2rem;
+  padding: 0.9rem 2rem;
   border-bottom: 1px solid var(--border);
   background: var(--bg-card);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(12px);
 }
 
 .logo {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  font-size: 1.25rem;
-  font-weight: 700;
+  gap: 0.6rem;
   color: var(--text);
+  transition: opacity var(--transition);
 }
 .logo:hover {
+  opacity: 0.85;
   color: var(--text);
 }
 
-.logo-icon {
-  font-size: 1.5rem;
+.logo-mark {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--accent), var(--purple));
+  border-radius: var(--radius-sm);
+  color: #fff;
+}
+
+.logo-text {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 .header-subtitle {
   color: var(--text-muted);
-  font-size: 0.85rem;
+  font-size: 0.8rem;
+  padding-left: 1rem;
+  border-left: 1px solid var(--border);
 }
 
 .main-content {
   flex: 1;
   padding: 2rem;
-  max-width: 1200px;
+  max-width: 1280px;
   width: 100%;
   margin: 0 auto;
+}
+
+@media (max-width: 768px) {
+  .header {
+    padding: 0.75rem 1rem;
+    gap: 1rem;
+  }
+  .header-subtitle {
+    display: none;
+  }
+  .main-content {
+    padding: 1rem;
+  }
 }
